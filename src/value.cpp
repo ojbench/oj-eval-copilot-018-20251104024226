@@ -7,6 +7,8 @@
  */
 
 #include "value.hpp"
+#include "RE.hpp"
+#include "syntax.hpp"
 
 // ============================================================================
 // Base ValueBase Implementation
@@ -261,4 +263,31 @@ Value ProcedureV(const std::vector<std::string> &xs, const Expr &e, const Assoc 
 std::ostream &operator<<(std::ostream &os, Value &v) {
     v->show(os);
     return os;
+}
+
+// Convert Syntax to Value for Quote
+Value syntax_to_value(const Syntax &s) {
+    if (auto num = dynamic_cast<Number*>(s.get())) {
+        return IntegerV(num->n);
+    } else if (auto rat = dynamic_cast<RationalSyntax*>(s.get())) {
+        return RationalV(rat->numerator, rat->denominator);
+    } else if (dynamic_cast<TrueSyntax*>(s.get())) {
+        return BooleanV(true);
+    } else if (dynamic_cast<FalseSyntax*>(s.get())) {
+        return BooleanV(false);
+    } else if (auto sym = dynamic_cast<SymbolSyntax*>(s.get())) {
+        return SymbolV(sym->s);
+    } else if (auto str = dynamic_cast<StringSyntax*>(s.get())) {
+        return StringV(str->s);
+    } else if (auto lst = dynamic_cast<List*>(s.get())) {
+        if (lst->stxs.empty()) {
+            return NullV();
+        }
+        Value result = NullV();
+        for (int i = lst->stxs.size() - 1; i >= 0; i--) {
+            result = PairV(syntax_to_value(lst->stxs[i]), result);
+        }
+        return result;
+    }
+    throw RuntimeError("Unknown syntax type in quote");
 }

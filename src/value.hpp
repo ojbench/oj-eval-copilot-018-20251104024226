@@ -193,5 +193,6 @@ Value ProcedureV(const std::vector<std::string> &, const Expr &, const Assoc &);
 // ============================================================================
 
 std::ostream &operator<<(std::ostream &, Value &);
+Value syntax_to_value(const Syntax &);
 
 #endif // VALUE
